@@ -1,15 +1,38 @@
 <div class="overflow-hidden rounded-xl border border-slate-200 shadow-lg">
-  <div class="flex items-center justify-between border-b border-slate-200 bg-gradient-to-r from-emerald-50 to-blue-50 px-4 py-3 sm:px-6 sm:py-4">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-gradient-to-r from-emerald-50 to-blue-50 px-4 py-3 sm:px-6 sm:py-4">
     <h3 class="flex items-center text-base font-semibold text-slate-900 sm:text-lg">
       <app-icon name="check-circle" [size]="18" class="mr-2 text-emerald-600" />
       Resultado da Análise
     </h3>
-    <app-risk-badge [riskLevel]="result().score.riskLevel" />
+    <div class="flex flex-wrap items-center gap-2">
+      @if (contentTypeLabel(); as genre) {
+        <span class="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-xs font-medium text-slate-700">
+          {{ genre }}
+        </span>
+      }
+      <app-risk-badge [riskLevel]="result().score.riskLevel" />
+    </div>
   </div>
 
-  <div class="space-y-4 p-4 sm:space-y-6 sm:p-6">
+  <div class="space-y-5 p-4 sm:space-y-6 sm:p-6">
+    @if (result().promptInjectionDetected) {
+      <div class="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 sm:text-sm">
+        <app-icon name="shield" [size]="18" class="mt-0.5 shrink-0 text-amber-700" />
+        <p>
+          <strong>Guardrail de segurança ativado:</strong> foram detectados trechos com padrão de tentativa de
+          manipulação de instruções dentro do texto submetido. O cálculo do score foi protegido por regras
+          determinísticas.
+        </p>
+      </div>
+    }
+
     <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-6">
-      <span class="text-xs font-medium text-slate-500 sm:text-sm">Score de credibilidade</span>
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <span class="text-xs font-medium text-slate-500 sm:text-sm">Score de credibilidade</span>
+        @if (result().sourceUrl; as url) {
+          <span class="truncate text-xs text-slate-500">Fonte informada: {{ url }}</span>
+        }
+      </div>
       <p class="mt-2 text-3xl font-bold tabular-nums text-slate-900 sm:mt-3 sm:text-4xl">
         {{ result().score.value | number: '1.0-1' }}<span class="text-lg text-slate-400 sm:text-xl">/100</span>
       </p>
@@ -17,18 +40,112 @@
 
     <app-credibility-breakdown [factors]="result().score.factors" [reasons]="result().score.reasons" />
 
-    @if (result().score.aiExplanations.length > 0) {
-      <div class="rounded-xl border border-brand/20 bg-gradient-to-br from-blue-50 to-indigo-100 p-3 sm:p-4">
-        <h4 class="mb-2 flex items-center text-sm font-semibold text-slate-900 sm:mb-3 sm:text-base">
-          <app-icon name="target" [size]="16" class="mr-2 text-brand" />
-          Análise gerada por IA
+    @if (manipulationSignals().length > 0) {
+      <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3 sm:p-4">
+        <h4 class="mb-2 flex items-center text-sm font-semibold text-amber-950 sm:text-base">
+          <app-icon name="alert-triangle" [size]="16" class="mr-2 text-amber-600" />
+          Sinais de manipulação e enquadramento detectados
         </h4>
-        <ul class="space-y-2">
-          @for (explanation of result().score.aiExplanations; track explanation) {
-            <li class="rounded-lg bg-white/60 px-3 py-2 text-sm text-slate-700">{{ explanation }}</li>
+        <div class="flex flex-wrap gap-2">
+          @for (signal of manipulationSignals(); track signal) {
+            <span class="rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-medium text-amber-900">
+              {{ signal }}
+            </span>
+          }
+        </div>
+        <p class="mt-2.5 text-xs text-amber-800">
+          Nota de alfabetização midiática: a presença de um sinal linguístico não comprova por si só que a notícia
+          seja falsa — utilize-o como alerta para investigar a fonte e buscar confirmação independente.
+        </p>
+      </div>
+    }
+
+    @if (qualitySignals().length > 0) {
+      <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 sm:p-4">
+        <h4 class="mb-2 flex items-center text-sm font-semibold text-emerald-950 sm:text-base">
+          <app-icon name="check-circle" [size]="16" class="mr-2 text-emerald-600" />
+          Indicadores positivos de redação jornalística
+        </h4>
+        <ul class="space-y-1 text-xs text-emerald-900 sm:text-sm">
+          @for (signal of qualitySignals(); track signal) {
+            <li>• {{ signal }}</li>
           }
         </ul>
       </div>
     }
+
+    @if (externalEvidence().length > 0) {
+      <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 sm:p-4">
+        <h4 class="mb-3 flex items-center text-sm font-semibold text-slate-900 sm:text-base">
+          <app-icon name="globe" [size]="16" class="mr-2 text-brand" />
+          Evidências externas de verificação cruzada
+        </h4>
+        <ul class="space-y-2.5">
+          @for (item of externalEvidence(); track item.url) {
+            <li class="rounded-lg border border-slate-200 bg-white p-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <a
+                  [href]="item.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-sm font-semibold text-brand hover:underline"
+                >
+                  {{ item.title }}
+                </a>
+                <span
+                  class="rounded-full border px-2 py-0.5 text-xs font-medium"
+                  [class]="stanceBadgeClass(item.stance)"
+                >
+                  {{ stanceLabel(item.stance) }}
+                </span>
+              </div>
+              <p class="mt-1 text-xs text-slate-500">
+                {{ item.domain }}
+                @if (item.factCheckingAgency) {
+                  <span> · Agência de checagem</span>
+                }
+              </p>
+              @if (item.snippet) {
+                <p class="mt-1.5 text-xs text-slate-700">{{ item.snippet }}</p>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (result().score.aiExplanations.length > 0) {
+      <div class="rounded-xl border border-brand/20 bg-gradient-to-br from-blue-50 to-indigo-100 p-3 sm:p-4">
+        <h4 class="mb-2 flex items-center text-sm font-semibold text-slate-900 sm:mb-3 sm:text-base">
+          <app-icon name="target" [size]="16" class="mr-2 text-brand" />
+          Síntese explicativa
+        </h4>
+        <ul class="space-y-2">
+          @for (explanation of result().score.aiExplanations; track explanation) {
+            <li class="rounded-lg bg-white/75 px-3 py-2 text-sm text-slate-700">{{ explanation }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (lateralReadingSteps().length > 0) {
+      <div class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 sm:p-4">
+        <h4 class="mb-2 flex items-center text-sm font-semibold text-indigo-950 sm:text-base">
+          <app-icon name="info" [size]="16" class="mr-2 text-indigo-600" />
+          Guia de leitura lateral (o que conferir agora)
+        </h4>
+        <ol class="list-decimal space-y-1.5 pl-5 text-xs text-indigo-950 sm:text-sm">
+          @for (step of lateralReadingSteps(); track step) {
+            <li>{{ step }}</li>
+          }
+        </ol>
+      </div>
+    }
+
+    <p class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+      <strong>Apoio ao julgamento crítico:</strong> o NewsTrust não constitui autoridade definitiva sobre a verdade.
+      Uma pontuação alta não certifica veracidade e uma pontuação baixa não comprova falsidade — conteste o resultado,
+      compare fontes independentes e avalie o contexto.
+    </p>
   </div>
 </div>

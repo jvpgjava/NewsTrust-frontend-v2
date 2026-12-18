@@ -54,4 +54,33 @@ describe('ContentAnalysisResult', () => {
     expect(text).toContain('O conteúdo é consistente com fontes já verificadas.');
     expect(text).toContain('Score final classifica como baixo risco.');
   });
+
+  it('renders manipulation signals, external evidence, lateral reading steps, and guardrail alert', async () => {
+    fixture.componentRef.setInput('result', {
+      ...result,
+      contentType: 'SENSATIONALIST',
+      manipulationSignals: ['Falsa urgência ou apelo à corrente viral'],
+      externalEvidence: [
+        {
+          title: 'É falso que receita caseira cure doença',
+          url: 'https://aosfatos.org/checagem/1',
+          domain: 'aosfatos.org',
+          snippet: 'Checagem desmente o boato.',
+          factCheckingAgency: true,
+          stance: 'DEBUNKS',
+        },
+      ],
+      lateralReadingSteps: ['Compare com agências de checagem independentes.'],
+      promptInjectionDetected: true,
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Tom sensacionalista');
+    expect(text).toContain('Falsa urgência ou apelo à corrente viral');
+    expect(text).toContain('Desmente (Checagem)');
+    expect(text).toContain('Compare com agências de checagem independentes.');
+    expect(text).toContain('Guardrail de segurança ativado');
+  });
 });

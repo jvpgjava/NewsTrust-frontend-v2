@@ -26,6 +26,28 @@
     </div>
 
     <div>
+      <label for="sourceUrl" class="mb-2 block text-sm font-medium text-slate-700 sm:mb-3 sm:text-base">
+        URL da Fonte <span class="font-normal text-slate-400">(opcional — aumenta a precisão do fator R)</span>
+      </label>
+      <input
+        id="sourceUrl"
+        type="url"
+        formControlName="sourceUrl"
+        placeholder="https://exemplo.com/noticia"
+        class="w-full rounded-lg border px-3 py-3 text-sm transition-all duration-200 focus:border-transparent focus:ring-2 focus:ring-brand/30 focus:outline-none sm:px-5 sm:py-3.5 sm:text-base"
+        [class.border-red-500]="form.controls.sourceUrl.invalid && form.controls.sourceUrl.touched"
+        [class.border-slate-300]="!(form.controls.sourceUrl.invalid && form.controls.sourceUrl.touched)"
+        [attr.aria-invalid]="form.controls.sourceUrl.invalid && form.controls.sourceUrl.touched"
+        aria-describedby="sourceUrl-error"
+      />
+      @if (form.controls.sourceUrl.invalid && form.controls.sourceUrl.touched) {
+        <p id="sourceUrl-error" class="mt-1 text-xs font-medium text-red-600">
+          Informe uma URL válida começando com http:// ou https://.
+        </p>
+      }
+    </div>
+
+    <div>
       <label for="content" class="mb-2 block text-sm font-medium text-slate-700 sm:mb-3 sm:text-base">
         Conteúdo da Notícia
       </label>
@@ -69,7 +91,7 @@
   </form>
 
   @if (submitting()) {
-    <app-loading-spinner label="Analisando conteúdo…" />
+    <app-loading-spinner label="Analisando conteúdo, verificando fontes e aplicando guardrails…" />
   }
 
   @if (errorMessage(); as message) {

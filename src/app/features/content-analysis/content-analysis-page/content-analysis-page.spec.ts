@@ -96,6 +96,56 @@ describe('ContentAnalysisPage', () => {
     expect(fixture.nativeElement.textContent).toContain('title não pode ser vazio');
   });
 
+  it('sends optional sourceUrl when provided and rejects invalid URLs', async () => {
+    fillForm(fixture, 'Título válido', 'Conteúdo com mais de vinte caracteres.');
+    const urlInput: HTMLInputElement = fixture.nativeElement.querySelector('#sourceUrl');
+
+    urlInput.value = 'nao-e-uma-url';
+    urlInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const submitButton: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
+    submitButton.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    httpTesting.expectNone(`${environment.apiBaseUrl}/analysis/content`);
+    expect(fixture.nativeElement.textContent).toContain('Informe uma URL válida');
+
+    urlInput.value = 'https://g1.globo.com/economia/noticia';
+    urlInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    submitButton.click();
+    fixture.detectChanges();
+
+    const request = httpTesting.expectOne(`${environment.apiBaseUrl}/analysis/content`);
+    expect(request.request.body).toEqual({
+      title: 'Título válido',
+      content: 'Conteúdo com mais de vinte caracteres.',
+      sourceUrl: 'https://g1.globo.com/economia/noticia',
+    });
+    request.flush({
+      id: '22222222-2222-2222-2222-222222222222',
+      title: 'Título válido',
+      sourceUrl: 'https://g1.globo.com/economia/noticia',
+      analyzedAt: '2026-07-28T00:00:00Z',
+      score: {
+        value: 88,
+        riskLevel: 'LOW_RISK',
+        factors: {
+          sourceReputation: 90,
+          textualConsistency: 90,
+          crossVerification: 85,
+          disseminationPattern: 50,
+          disseminationIsBaseline: true,
+        },
+        reasons: [],
+        aiExplanations: [],
+      },
+    });
+  });
+
   function fillForm(fx: ComponentFixture<ContentAnalysisPage>, title: string, content: string): void {
     const titleInput: HTMLInputElement = fx.nativeElement.querySelector('#title');
     const contentTextarea: HTMLTextAreaElement = fx.nativeElement.querySelector('#content');

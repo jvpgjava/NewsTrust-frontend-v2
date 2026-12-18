@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 
 import { ApiError } from '../../../core/http/api-error.model';
 import { ErrorBanner } from '../../../shared/ui/error-banner/error-banner';
@@ -8,6 +8,19 @@ import { Icon } from '../../../shared/ui/icon/icon';
 import { ContentAnalysisApi } from '../content-analysis-api';
 import { NewsContentAnalysisResponse } from '../content-analysis.model';
 import { ContentAnalysisResult } from '../content-analysis-result/content-analysis-result';
+
+function optionalHttpUrlValidator(control: AbstractControl): ValidationErrors | null {
+  const raw = (control.value as string | null | undefined)?.trim();
+  if (!raw) {
+    return null;
+  }
+  try {
+    const url = new URL(raw);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? null : { invalidUrl: true };
+  } catch {
+    return { invalidUrl: true };
+  }
+}
 
 @Component({
   selector: 'app-content-analysis-page',
@@ -22,6 +35,7 @@ export class ContentAnalysisPage {
   protected readonly form = this.formBuilder.nonNullable.group({
     title: ['', [Validators.required]],
     content: ['', [Validators.required, Validators.minLength(20)]],
+    sourceUrl: ['', [optionalHttpUrlValidator]],
   });
 
   protected readonly submitting = signal(false);
@@ -38,8 +52,11 @@ export class ContentAnalysisPage {
     this.errorMessage.set(null);
     this.result.set(null);
 
-    const { title, content } = this.form.getRawValue();
-    this.api.analyze({ title, content }).subscribe({
+    const { title, content, sourceUrl } = this.form.getRawValue();
+    const trimmedUrl = sourceUrl.trim();
+    const payload = trimmedUrl ? { title, content, sourceUrl: trimmedUrl } : { title, content };
+
+    this.api.analyze(payload).subscribe({
       next: (response) => {
         this.result.set(response);
         this.submitting.set(false);
@@ -52,7 +69,7 @@ export class ContentAnalysisPage {
   }
 
   protected clear(): void {
-    this.form.reset({ title: '', content: '' });
+    this.form.reset({ title: '', content: '', sourceUrl: '' });
     this.result.set(null);
     this.errorMessage.set(null);
   }

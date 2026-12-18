@@ -7,11 +7,14 @@
       @for (row of rows(); track row.label) {
         <li>
           <div class="mb-1 flex items-baseline justify-between text-sm">
-            <span class="font-medium text-slate-700">{{ row.label }}</span>
+            <span class="font-medium text-slate-700">
+              {{ row.label }}
+              <span class="ml-1 text-xs font-normal text-slate-400">({{ row.weightLabel }})</span>
+            </span>
             <span class="tabular-nums text-slate-500">{{ row.value | number: '1.0-1' }}/100</span>
           </div>
           <div class="h-2 w-full overflow-hidden rounded-full bg-slate-200">
-            <div class="h-full rounded-full bg-brand" [style.width.%]="row.value"></div>
+            <div class="h-full rounded-full transition-all duration-300" [class]="row.barClass" [style.width.%]="row.value"></div>
           </div>
           @if (row.note) {
             <p class="mt-1 text-xs italic text-slate-400">{{ row.note }}</p>
