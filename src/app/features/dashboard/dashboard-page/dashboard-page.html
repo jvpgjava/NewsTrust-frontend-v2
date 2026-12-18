@@ -1,9 +1,9 @@
 <div class="mx-auto max-w-7xl space-y-4 px-4 py-6 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl lg:text-4xl">Dashboard</h1>
+      <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl lg:text-4xl">{{ i18n.t('dashboard.title') }}</h1>
       <p class="mt-1 text-sm text-slate-600 sm:mt-2 sm:text-base lg:text-lg">
-        Visão geral da rede de fontes, base RAG de checadores e notícias analisadas
+        {{ i18n.t('dashboard.subtitle') }}
       </p>
     </div>
 
@@ -15,7 +15,7 @@
         class="flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-dark disabled:opacity-60 sm:text-sm"
       >
         <app-icon name="database" [size]="16" />
-        {{ syncingFeeds() ? 'Sincronizando RSS…' : 'Sincronizar Checadores (RSS)' }}
+        {{ syncingFeeds() ? i18n.t('dashboard.syncingFeeds') : i18n.t('dashboard.syncFeeds') }}
       </button>
       <button
         type="button"
@@ -23,13 +23,21 @@
         class="flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 sm:text-sm"
       >
         <app-icon name="award" [size]="16" />
-        Kappa de Cohen (Piloto)
+        {{ i18n.t('dashboard.pilotKappa') }}
+      </button>
+      <button
+        type="button"
+        (click)="loadObservability()"
+        class="flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 sm:text-sm"
+      >
+        <app-icon name="shield" [size]="16" />
+        {{ i18n.t('dashboard.observability') }}
       </button>
       <a
         [href]="pilotCsvUrl()"
         class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:text-sm"
       >
-        CSV Piloto
+        {{ i18n.t('dashboard.pilotCsv') }}
       </a>
     </div>
   </div>
@@ -60,6 +68,39 @@
       <div>
         <p class="text-xs text-indigo-700">Contestações</p>
         <p class="text-xl font-bold text-indigo-950">{{ m.contestedCount }}</p>
+      </div>
+    </div>
+  }
+
+  @if (observability(); as obs) {
+    <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+      <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-semibold text-emerald-950">Observabilidade & Guardrails em Tempo Real</h3>
+        <span class="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-emerald-800 shadow-xs">
+          Provedor: {{ obs.activeAiProvider }} · Modelo: {{ obs.activeModelName }}
+        </span>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-center sm:grid-cols-5">
+        <div class="rounded-lg bg-white/80 p-2">
+          <p class="text-[11px] text-slate-600">Prompt Injections</p>
+          <p class="text-lg font-bold text-amber-700">{{ obs.promptInjectionDetectedCount }}</p>
+        </div>
+        <div class="rounded-lg bg-white/80 p-2">
+          <p class="text-[11px] text-slate-600">Fallbacks Guarda Saída</p>
+          <p class="text-lg font-bold text-slate-900">{{ obs.outputGuardFallbackCount }}</p>
+        </div>
+        <div class="rounded-lg bg-white/80 p-2">
+          <p class="text-[11px] text-slate-600">Fallbacks LLM Offline</p>
+          <p class="text-lg font-bold text-slate-900">{{ obs.llmUnavailableFallbackCount }}</p>
+        </div>
+        <div class="rounded-lg bg-white/80 p-2">
+          <p class="text-[11px] text-slate-600">Latência Média Total</p>
+          <p class="text-lg font-bold text-brand">{{ obs.averageTotalLatencyMs | number: '1.0-0' }} ms</p>
+        </div>
+        <div class="rounded-lg bg-white/80 p-2">
+          <p class="text-[11px] text-slate-600">Busca Externa Média</p>
+          <p class="text-lg font-bold text-emerald-700">{{ obs.averageCrossVerificationLatencyMs | number: '1.0-0' }} ms</p>
+        </div>
       </div>
     </div>
   }

@@ -5,9 +5,14 @@ import { FormsModule } from '@angular/forms';
 import { LoadingSpinner } from '../../../shared/ui/loading-spinner/loading-spinner';
 import { ErrorBanner } from '../../../shared/ui/error-banner/error-banner';
 import { Icon } from '../../../shared/ui/icon/icon';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { GraphData, GraphNode } from '../../../shared/models/graph.model';
 import { ContentAnalysisApi } from '../../content-analysis/content-analysis-api';
-import { FeedSyncResponse, PilotMetricsResponse } from '../../content-analysis/content-analysis.model';
+import {
+  FeedSyncResponse,
+  ObservabilityResponse,
+  PilotMetricsResponse,
+} from '../../content-analysis/content-analysis.model';
 import { TrustGraphApi } from '../../trust-graph/trust-graph-api';
 
 interface RiskSlice {
@@ -26,6 +31,7 @@ interface RiskSlice {
 export class DashboardPage {
   private readonly api = inject(TrustGraphApi);
   private readonly analysisApi = inject(ContentAnalysisApi);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly loading = signal(true);
   protected readonly errorMessage = signal<string | null>(null);
@@ -37,6 +43,7 @@ export class DashboardPage {
   protected readonly syncingFeeds = signal(false);
   protected readonly feedSyncResult = signal<FeedSyncResponse | null>(null);
   protected readonly pilotMetrics = signal<PilotMetricsResponse | null>(null);
+  protected readonly observability = signal<ObservabilityResponse | null>(null);
 
   protected readonly sourcesCount = computed(() => this.sourcesGraph()?.nodes.length ?? 0);
   protected readonly connectionsCount = computed(() => this.sourcesGraph()?.edges.length ?? 0);
@@ -99,6 +106,13 @@ export class DashboardPage {
     this.analysisApi.getPilotMetrics().subscribe({
       next: (metrics) => this.pilotMetrics.set(metrics),
       error: (err) => this.errorMessage.set(err.userMessage ?? 'Erro ao carregar métricas do piloto.'),
+    });
+  }
+
+  protected loadObservability(): void {
+    this.analysisApi.getObservability().subscribe({
+      next: (snapshot) => this.observability.set(snapshot),
+      error: (err) => this.errorMessage.set(err.userMessage ?? 'Erro ao carregar telemetria de observabilidade.'),
     });
   }
 

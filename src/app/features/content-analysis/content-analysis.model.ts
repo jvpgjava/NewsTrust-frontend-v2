@@ -179,3 +179,20 @@ export interface FeedSyncResponse {
   syncedSources: string[];
   syncedAt: string;
 }
+
+export interface ObservabilityResponse {
+  totalNewsAnalyses: number;
+  totalSourceAnalyses: number;
+  riskDistribution: Record<string, number>;
+  promptInjectionDetectedCount: number;
+  outputGuardFallbackCount: number;
+  llmUnavailableFallbackCount: number;
+  averageTotalLatencyMs: number;
+  averageCrossVerificationLatencyMs: number;
+  pilotAssessmentsCount: number;
+  pilotContestedCount: number;
+  pilotCohensKappa: number | null;
+  activeAiProvider: string;
+  activeModelName: string;
+  generatedAt: string;
+}

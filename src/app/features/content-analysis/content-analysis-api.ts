@@ -12,6 +12,7 @@ import {
   FeedSyncResponse,
   NewsContentAnalysisRequest,
   NewsContentAnalysisResponse,
+  ObservabilityResponse,
   PilotAssessmentRequest,
   PilotAssessmentResponse,
   PilotMetricsResponse,
@@ -109,6 +110,10 @@ export class ContentAnalysisApi {
     return sessionCode && sessionCode.trim()
       ? `${base}?sessionCode=${encodeURIComponent(sessionCode.trim())}`
       : base;
+  }
+
+  getObservability(): Observable<ObservabilityResponse> {
+    return this.http.get<ObservabilityResponse>(`${environment.apiBaseUrl}/metrics/observability`);
   }
 
   private optionalSourceParams(sourceUrl?: string | null, scoringProfile?: string | null): HttpParams {

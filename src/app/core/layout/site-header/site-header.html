@@ -13,20 +13,37 @@
           [routerLinkActiveOptions]="{ exact: false }"
           class="nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors duration-200 hover:text-brand"
         >
-          {{ item.label }}
+          {{ i18n.t(item.labelKey) }}
         </a>
       }
     </nav>
 
-    <button
-      type="button"
-      (click)="toggle()"
-      aria-label="Menu"
-      [attr.aria-expanded]="open()"
-      class="justify-self-end rounded-lg border border-slate-200 bg-white p-2 shadow-sm transition hover:bg-slate-50 lg:hidden"
-    >
-      <app-icon [name]="open() ? 'x' : 'menu'" [size]="22" />
-    </button>
+    <div class="flex items-center gap-2 justify-self-end">
+      <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5" role="group" aria-label="Idioma">
+        @for (loc of i18n.supportedLocales; track loc) {
+          <button
+            type="button"
+            (click)="setLocale(loc)"
+            class="rounded-md px-2 py-1 text-[11px] font-semibold uppercase transition"
+            [class.bg-brand]="i18n.locale() === loc"
+            [class.text-white]="i18n.locale() === loc"
+            [class.text-slate-600]="i18n.locale() !== loc"
+          >
+            {{ loc }}
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        (click)="toggle()"
+        aria-label="Menu"
+        [attr.aria-expanded]="open()"
+        class="rounded-lg border border-slate-200 bg-white p-2 shadow-sm transition hover:bg-slate-50 lg:hidden"
+      >
+        <app-icon [name]="open() ? 'x' : 'menu'" [size]="22" />
+      </button>
+    </div>
   </div>
 </header>
 
@@ -56,7 +73,7 @@
             class="flex items-center rounded-lg px-3 py-2.5 text-left text-slate-700 transition-all duration-200 hover:bg-slate-50 hover:text-slate-900 sm:px-4 sm:py-3"
           >
             <app-icon [name]="item.icon" [size]="18" />
-            <span class="ml-2 text-sm font-medium sm:ml-3 sm:text-base">{{ item.label }}</span>
+            <span class="ml-2 text-sm font-medium sm:ml-3 sm:text-base">{{ i18n.t(item.labelKey) }}</span>
           </a>
         </li>
       }
