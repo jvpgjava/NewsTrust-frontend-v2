@@ -146,6 +146,76 @@ describe('ContentAnalysisPage', () => {
     });
   });
 
+  it('requires human judgment in pilot mode and records paired pilot assessment', async () => {
+    fillForm(fixture, 'Título válido', 'Conteúdo com mais de vinte caracteres.');
+
+    const pilotToggle: HTMLInputElement = fixture.nativeElement.querySelector('input[type="checkbox"]');
+    pilotToggle.checked = true;
+    pilotToggle.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    // Tenta enviar sem marcar julgamento previo -> exibe aviso e nao chama API
+    const submitButton: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
+    submitButton.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    httpTesting.expectNone(`${environment.apiBaseUrl}/analysis/content`);
+    expect(fixture.nativeElement.textContent).toContain('registre primeiro o seu julgamento inicial');
+
+    // Seleciona "Alto risco" e envia
+    const buttons: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('button'));
+    const highRiskBtn = buttons.find((b) => b.textContent?.trim() === 'Alto risco');
+    highRiskBtn?.click();
+    fixture.detectChanges();
+
+    submitButton.click();
+    fixture.detectChanges();
+
+    const analysisReq = httpTesting.expectOne(`${environment.apiBaseUrl}/analysis/content`);
+    analysisReq.flush({
+      id: '33333333-3333-3333-3333-333333333333',
+      title: 'Título válido',
+      sourceUrl: null,
+      analyzedAt: '2026-07-28T00:00:00Z',
+      score: {
+        value: 30,
+        riskLevel: 'HIGH_RISK',
+        factors: {
+          sourceReputation: 50,
+          textualConsistency: 20,
+          crossVerification: 20,
+          disseminationPattern: 50,
+          disseminationIsBaseline: true,
+        },
+        reasons: [],
+        aiExplanations: [],
+      },
+    });
+
+    const pilotReq = httpTesting.expectOne(`${environment.apiBaseUrl}/pilot/assessments`);
+    expect(pilotReq.request.body.humanJudgment).toBe('HIGH_RISK');
+    pilotReq.flush({
+      id: '44444444-4444-4444-4444-444444444444',
+      newsAnalysisId: '33333333-3333-3333-3333-333333333333',
+      sessionCode: 'turma-2026',
+      humanJudgment: 'HIGH_RISK',
+      humanJustification: '',
+      systemRiskLevel: 'HIGH_RISK',
+      systemScore: 30,
+      agreed: true,
+      contested: false,
+      contestationReason: '',
+      humanSubmittedAt: '2026-07-28T00:00:00Z',
+      createdAt: '2026-07-28T00:00:01Z',
+    });
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).toContain('Convergente');
+  });
+
   function fillForm(fx: ComponentFixture<ContentAnalysisPage>, title: string, content: string): void {
     const titleInput: HTMLInputElement = fx.nativeElement.querySelector('#title');
     const contentTextarea: HTMLTextAreaElement = fx.nativeElement.querySelector('#content');

@@ -1,4 +1,4 @@
-import { CredibilityScore } from '../../shared/models/credibility.model';
+import { CredibilityScore, RiskLevel } from '../../shared/models/credibility.model';
 
 export type ContentType =
   | 'FACTUAL_CLAIM'
@@ -14,6 +14,8 @@ export type EvidenceStance =
   | 'UNRELATED'
   | 'INCONCLUSIVE';
 
+export type EvidenceCoverage = 'HIGH' | 'MODERATE' | 'LIMITED';
+
 export interface ExternalEvidence {
   title: string;
   url: string;
@@ -23,11 +25,29 @@ export interface ExternalEvidence {
   stance: EvidenceStance;
 }
 
+export interface AnalysisTrace {
+  scoringProfile: string;
+  modelName: string;
+  temperature: number;
+  promptVersion: string;
+  totalLatencyMs: number;
+  reputationMs: number;
+  textMs: number;
+  verificationMs: number;
+  explanationMs: number;
+}
+
 /** Espelha NewsContentAnalysisRequest. */
 export interface NewsContentAnalysisRequest {
   title: string;
   content: string;
   sourceUrl?: string | null;
+  scoringProfile?: string | null;
+}
+
+export interface ArticleUrlAnalysisRequest {
+  url: string;
+  scoringProfile?: string | null;
 }
 
 /** Espelha NewsContentAnalysisResponse. */
@@ -44,4 +64,39 @@ export interface NewsContentAnalysisResponse {
   lateralReadingSteps?: string[];
   promptInjectionDetected?: boolean;
   guardrailFlags?: string[];
+  evidenceCoverage?: EvidenceCoverage;
+  trace?: AnalysisTrace;
+}
+
+export interface PilotAssessmentRequest {
+  newsAnalysisId: string;
+  sessionCode?: string | null;
+  humanJudgment: RiskLevel;
+  humanJustification?: string;
+  humanSubmittedAt?: string;
+}
+
+export interface PilotAssessmentResponse {
+  id: string;
+  newsAnalysisId: string;
+  sessionCode: string;
+  humanJudgment: RiskLevel;
+  humanJustification: string;
+  systemRiskLevel: RiskLevel;
+  systemScore: number;
+  agreed: boolean;
+  contested: boolean;
+  contestationReason: string;
+  humanSubmittedAt: string;
+  createdAt: string;
+}
+
+export interface PilotMetricsResponse {
+  totalAssessments: number;
+  agreedCount: number;
+  observedAgreement: number;
+  expectedAgreement: number;
+  cohensKappa: number | null;
+  contestedCount: number;
+  contingencyMatrix: Record<string, Record<string, number>>;
 }

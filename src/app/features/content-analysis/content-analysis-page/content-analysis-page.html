@@ -1,94 +1,360 @@
 <div class="space-y-6">
-  <h3 class="flex items-center text-lg font-semibold text-slate-900 sm:text-xl">
-    <app-icon name="search" [size]="22" class="mr-2 text-brand sm:mr-3" />
-    Análise de Conteúdo
-  </h3>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h3 class="flex items-center text-lg font-semibold text-slate-900 sm:text-xl">
+      <app-icon name="search" [size]="22" class="mr-2 text-brand sm:mr-3" />
+      Análise de Conteúdo
+    </h3>
 
-  <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4 sm:space-y-6" novalidate>
-    <div>
-      <label for="title" class="mb-2 block text-sm font-medium text-slate-700 sm:mb-3 sm:text-base">
-        Título da Notícia
-      </label>
-      <input
-        id="title"
-        type="text"
-        formControlName="title"
-        placeholder="Digite o título do conteúdo"
-        class="w-full rounded-lg border px-3 py-3 text-sm transition-all duration-200 focus:border-transparent focus:ring-2 focus:ring-brand/30 focus:outline-none sm:px-5 sm:py-4 sm:text-base lg:text-lg"
-        [class.border-red-500]="form.controls.title.invalid && form.controls.title.touched"
-        [class.border-slate-300]="!(form.controls.title.invalid && form.controls.title.touched)"
-        [attr.aria-invalid]="form.controls.title.invalid && form.controls.title.touched"
-        aria-describedby="title-error"
-      />
-      @if (form.controls.title.invalid && form.controls.title.touched) {
-        <p id="title-error" class="mt-1 text-xs font-medium text-red-600">O título é obrigatório.</p>
-      }
-    </div>
-
-    <div>
-      <label for="sourceUrl" class="mb-2 block text-sm font-medium text-slate-700 sm:mb-3 sm:text-base">
-        URL da Fonte <span class="font-normal text-slate-400">(opcional — aumenta a precisão do fator R)</span>
-      </label>
-      <input
-        id="sourceUrl"
-        type="url"
-        formControlName="sourceUrl"
-        placeholder="https://exemplo.com/noticia"
-        class="w-full rounded-lg border px-3 py-3 text-sm transition-all duration-200 focus:border-transparent focus:ring-2 focus:ring-brand/30 focus:outline-none sm:px-5 sm:py-3.5 sm:text-base"
-        [class.border-red-500]="form.controls.sourceUrl.invalid && form.controls.sourceUrl.touched"
-        [class.border-slate-300]="!(form.controls.sourceUrl.invalid && form.controls.sourceUrl.touched)"
-        [attr.aria-invalid]="form.controls.sourceUrl.invalid && form.controls.sourceUrl.touched"
-        aria-describedby="sourceUrl-error"
-      />
-      @if (form.controls.sourceUrl.invalid && form.controls.sourceUrl.touched) {
-        <p id="sourceUrl-error" class="mt-1 text-xs font-medium text-red-600">
-          Informe uma URL válida começando com http:// ou https://.
-        </p>
-      }
-    </div>
-
-    <div>
-      <label for="content" class="mb-2 block text-sm font-medium text-slate-700 sm:mb-3 sm:text-base">
-        Conteúdo da Notícia
-      </label>
-      <textarea
-        id="content"
-        rows="8"
-        formControlName="content"
-        placeholder="Descreva aqui o conteúdo encontrado..."
-        class="w-full resize-y rounded-lg border px-3 py-3 text-sm transition-all duration-200 focus:border-transparent focus:ring-2 focus:ring-brand/30 focus:outline-none sm:px-5 sm:py-4 sm:text-base lg:text-lg"
-        [class.border-red-500]="form.controls.content.invalid && form.controls.content.touched"
-        [class.border-slate-300]="!(form.controls.content.invalid && form.controls.content.touched)"
-        [attr.aria-invalid]="form.controls.content.invalid && form.controls.content.touched"
-        aria-describedby="content-error"
-      ></textarea>
-      @if (form.controls.content.invalid && form.controls.content.touched) {
-        <p id="content-error" class="mt-1 text-xs font-medium text-red-600">
-          O conteúdo é obrigatório (mínimo de 20 caracteres).
-        </p>
-      }
-    </div>
-
-    <div class="flex flex-col gap-3 sm:flex-row sm:gap-4">
-      <button
-        type="submit"
-        [disabled]="submitting()"
-        class="flex flex-1 items-center justify-center rounded-lg bg-gradient-to-r from-brand to-brand-dark px-4 py-3.5 text-sm font-semibold text-white shadow-md transition duration-300 ease-in-out hover:from-brand-dark hover:to-brand-dark disabled:cursor-not-allowed disabled:opacity-60 sm:px-6 sm:py-4 sm:text-base lg:py-5 lg:text-lg"
+    <div class="flex flex-wrap items-center gap-2">
+      <label for="scoringProfile" class="text-xs font-medium text-slate-600">Perfil:</label>
+      <select
+        id="scoringProfile"
+        [ngModel]="selectedProfile()"
+        (ngModelChange)="selectedProfile.set($event)"
+        class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:ring-2 focus:ring-brand/30 focus:outline-none"
       >
-        <app-icon name="search" [size]="20" class="mr-2 sm:mr-3" />
-        Analisar Conteúdo
-      </button>
-      <button
-        type="button"
-        (click)="clear()"
-        [disabled]="submitting()"
-        class="flex items-center justify-center rounded-lg bg-red-500 px-4 py-3.5 text-sm font-semibold text-white shadow-md transition duration-300 ease-in-out hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-60 sm:px-6 sm:py-4 sm:text-base lg:py-5 lg:text-lg"
-      >
-        <app-icon name="trash" [size]="18" class="mr-2" />
-        Limpar Formulário
-      </button>
+        <option value="default">Padrão (R 35% · T 25% · V 30% · D 10%)</option>
+        <option value="election">Eleitoral (Verificação Cruzada 50%)</option>
+        <option value="public-health">Saúde Pública (Reputação 50%)</option>
+      </select>
     </div>
-  </form>
+  </div>
+
+  <!-- Abas de modo de entrada: Texto | Colar Link (URL) | Print / Imagem -->
+  <div class="grid grid-cols-3 gap-2 rounded-xl bg-slate-100 p-1.5">
+    <button
+      type="button"
+      (click)="setMode('text')"
+      class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm"
+      [class]="inputMode() === 'text' ? 'bg-white text-brand shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+    >
+      <app-icon name="file-text" [size]="16" />
+      Texto
+    </button>
+    <button
+      type="button"
+      (click)="setMode('url')"
+      class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm"
+      [class]="inputMode() === 'url' ? 'bg-white text-brand shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+    >
+      <app-icon name="globe" [size]="16" />
+      Colar Link
+    </button>
+    <button
+      type="button"
+      (click)="setMode('image')"
+      class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm"
+      [class]="inputMode() === 'image' ? 'bg-white text-brand shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+    >
+      <app-icon name="upload" [size]="16" />
+      Print / Imagem
+    </button>
+  </div>
+
+  <!-- Toggle Modo Educacional / Estudo Piloto (Julgar antes de ver o score) -->
+  <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <label class="flex cursor-pointer items-center gap-2 text-xs font-semibold text-indigo-950 sm:text-sm">
+        <input
+          type="checkbox"
+          [checked]="pilotMode()"
+          (change)="pilotMode.set($any($event.target).checked)"
+          class="h-4 w-4 rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500"
+        />
+        Modo Educacional / Estudo Piloto (julgue antes de revelar o score)
+      </label>
+      @if (pilotMode()) {
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            (click)="loadPilotMetrics()"
+            class="rounded-md border border-indigo-300 bg-white px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-50"
+          >
+            Kappa de Cohen
+          </button>
+          <a
+            [href]="pilotCsvUrl()"
+            class="rounded-md border border-indigo-300 bg-white px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-50"
+          >
+            Exportar CSV
+          </a>
+        </div>
+      }
+    </div>
+
+    @if (pilotMode()) {
+      <div class="mt-3 space-y-3 border-t border-indigo-200/70 pt-3">
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label for="pilotSession" class="mb-1 block text-xs font-medium text-indigo-900">
+              Código da turma / sessão
+            </label>
+            <input
+              id="pilotSession"
+              type="text"
+              [ngModel]="pilotSessionCode()"
+              (ngModelChange)="pilotSessionCode.set($event)"
+              placeholder="ex: turma-2026"
+              class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-300 focus:outline-none sm:text-sm"
+            />
+          </div>
+          <div>
+            <span class="mb-1 block text-xs font-medium text-indigo-900">
+              Seu julgamento inicial (antes do resultado)
+            </span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                (click)="pilotHumanJudgment.set('LOW_RISK')"
+                class="rounded-lg border px-2 py-2 text-xs font-semibold transition"
+                [class]="pilotHumanJudgment() === 'LOW_RISK' ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300 bg-white text-slate-700'"
+              >
+                Baixo risco
+              </button>
+              <button
+                type="button"
+                (click)="pilotHumanJudgment.set('ATTENTION')"
+                class="rounded-lg border px-2 py-2 text-xs font-semibold transition"
+                [class]="pilotHumanJudgment() === 'ATTENTION' ? 'border-amber-500 bg-amber-500 text-white' : 'border-slate-300 bg-white text-slate-700'"
+              >
+                Atenção
+              </button>
+              <button
+                type="button"
+                (click)="pilotHumanJudgment.set('HIGH_RISK')"
+                class="rounded-lg border px-2 py-2 text-xs font-semibold transition"
+                [class]="pilotHumanJudgment() === 'HIGH_RISK' ? 'border-red-600 bg-red-600 text-white' : 'border-slate-300 bg-white text-slate-700'"
+              >
+                Alto risco
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="pilotJustification" class="mb-1 block text-xs font-medium text-indigo-900">
+            Justificativa breve (opcional)
+          </label>
+          <input
+            id="pilotJustification"
+            type="text"
+            [ngModel]="pilotHumanJustification()"
+            (ngModelChange)="pilotHumanJustification.set($event)"
+            placeholder="Por que você classificou assim? Quais indícios observou?"
+            class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-300 focus:outline-none sm:text-sm"
+          />
+        </div>
+
+        @if (pilotMetrics(); as m) {
+          <div class="rounded-lg border border-indigo-200 bg-white p-2.5 text-xs text-slate-700">
+            <strong>Resumo do piloto ({{ pilotSessionCode() || 'geral' }}):</strong>
+            {{ m.totalAssessments }} avaliação(ões) · Concordância observada:
+            <strong>{{ m.observedAgreement * 100 | number: '1.1-1' }}%</strong> ·
+            Kappa de Cohen:
+            <strong>{{ m.cohensKappa === null ? 'N/D' : (m.cohensKappa | number: '1.2-2') }}</strong> ·
+            Contestações: {{ m.contestedCount }}
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Modo 1: Texto -->
+  @if (inputMode() === 'text') {
+    <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4 sm:space-y-6" novalidate>
+      <div>
+        <label for="title" class="mb-2 block text-sm font-medium text-slate-700 sm:mb-3 sm:text-base">
+          Título da Notícia
+        </label>
+        <input
+          id="title"
+          type="text"
+          formControlName="title"
+          placeholder="Digite o título do conteúdo"
+          class="w-full rounded-lg border px-3 py-3 text-sm transition-all duration-200 focus:border-transparent focus:ring-2 focus:ring-brand/30 focus:outline-none sm:px-5 sm:py-4 sm:text-base lg:text-lg"
+          [class.border-red-500]="form.controls.title.invalid && form.controls.title.touched"
+          [class.border-slate-300]="!(form.controls.title.invalid && form.controls.title.touched)"
+          [attr.aria-invalid]="form.controls.title.invalid && form.controls.title.touched"
+          aria-describedby="title-error"
+        />
+        @if (form.controls.title.invalid && form.controls.title.touched) {
+          <p id="title-error" class="mt-1 text-xs font-medium text-red-600">O título é obrigatório.</p>
+        }
+      </div>
+
+      <div>
+        <label for="sourceUrl" class="mb-2 block text-sm font-medium text-slate-700 sm:mb-3 sm:text-base">
+          URL da Fonte <span class="font-normal text-slate-400">(opcional — aumenta a precisão do fator R)</span>
+        </label>
+        <input
+          id="sourceUrl"
+          type="url"
+          formControlName="sourceUrl"
+          placeholder="https://exemplo.com/noticia"
+          class="w-full rounded-lg border px-3 py-3 text-sm transition-all duration-200 focus:border-transparent focus:ring-2 focus:ring-brand/30 focus:outline-none sm:px-5 sm:py-3.5 sm:text-base"
+          [class.border-red-500]="form.controls.sourceUrl.invalid && form.controls.sourceUrl.touched"
+          [class.border-slate-300]="!(form.controls.sourceUrl.invalid && form.controls.sourceUrl.touched)"
+          [attr.aria-invalid]="form.controls.sourceUrl.invalid && form.controls.sourceUrl.touched"
+          aria-describedby="sourceUrl-error"
+        />
+        @if (form.controls.sourceUrl.invalid && form.controls.sourceUrl.touched) {
+          <p id="sourceUrl-error" class="mt-1 text-xs font-medium text-red-600">
+            Informe uma URL válida começando com http:// ou https://.
+          </p>
+        }
+      </div>
+
+      <div>
+        <label for="content" class="mb-2 block text-sm font-medium text-slate-700 sm:mb-3 sm:text-base">
+          Conteúdo da Notícia
+        </label>
+        <textarea
+          id="content"
+          rows="8"
+          formControlName="content"
+          placeholder="Descreva aqui o conteúdo encontrado..."
+          class="w-full resize-y rounded-lg border px-3 py-3 text-sm transition-all duration-200 focus:border-transparent focus:ring-2 focus:ring-brand/30 focus:outline-none sm:px-5 sm:py-4 sm:text-base lg:text-lg"
+          [class.border-red-500]="form.controls.content.invalid && form.controls.content.touched"
+          [class.border-slate-300]="!(form.controls.content.invalid && form.controls.content.touched)"
+          [attr.aria-invalid]="form.controls.content.invalid && form.controls.content.touched"
+          aria-describedby="content-error"
+        ></textarea>
+        @if (form.controls.content.invalid && form.controls.content.touched) {
+          <p id="content-error" class="mt-1 text-xs font-medium text-red-600">
+            O conteúdo é obrigatório (mínimo de 20 caracteres).
+          </p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-3 sm:flex-row sm:gap-4">
+        <button
+          type="submit"
+          [disabled]="submitting()"
+          class="flex flex-1 items-center justify-center rounded-lg bg-gradient-to-r from-brand to-brand-dark px-4 py-3.5 text-sm font-semibold text-white shadow-md transition duration-300 ease-in-out hover:from-brand-dark hover:to-brand-dark disabled:cursor-not-allowed disabled:opacity-60 sm:px-6 sm:py-4 sm:text-base lg:py-5 lg:text-lg"
+        >
+          <app-icon name="search" [size]="20" class="mr-2 sm:mr-3" />
+          Analisar Conteúdo
+        </button>
+        <button
+          type="button"
+          (click)="clear()"
+          [disabled]="submitting()"
+          class="flex items-center justify-center rounded-lg bg-red-500 px-4 py-3.5 text-sm font-semibold text-white shadow-md transition duration-300 ease-in-out hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-60 sm:px-6 sm:py-4 sm:text-base lg:py-5 lg:text-lg"
+        >
+          <app-icon name="trash" [size]="18" class="mr-2" />
+          Limpar Formulário
+        </button>
+      </div>
+    </form>
+  }
+
+  <!-- Modo 2: Colar Link (URL) -->
+  @if (inputMode() === 'url') {
+    <form [formGroup]="urlForm" (ngSubmit)="submit()" class="space-y-4 sm:space-y-5" novalidate>
+      <div>
+        <label for="articleUrl" class="mb-2 block text-sm font-medium text-slate-700 sm:text-base">
+          Link completo da notícia
+        </label>
+        <input
+          id="articleUrl"
+          type="url"
+          formControlName="articleUrl"
+          placeholder="https://g1.globo.com/..."
+          class="w-full rounded-lg border px-4 py-3.5 text-sm focus:border-transparent focus:ring-2 focus:ring-brand/30 focus:outline-none sm:text-base"
+          [class.border-red-500]="urlForm.controls.articleUrl.invalid && urlForm.controls.articleUrl.touched"
+          [class.border-slate-300]="!(urlForm.controls.articleUrl.invalid && urlForm.controls.articleUrl.touched)"
+        />
+        <p class="mt-1.5 text-xs text-slate-500">
+          O NewsTrust extrai automaticamente título, texto e domínio da página com proteção contra SSRF.
+        </p>
+        @if (urlForm.controls.articleUrl.invalid && urlForm.controls.articleUrl.touched) {
+          <p class="mt-1 text-xs font-medium text-red-600">Informe uma URL válida começando com http:// ou https://.</p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <button
+          type="submit"
+          [disabled]="submitting()"
+          class="flex flex-1 items-center justify-center rounded-lg bg-gradient-to-r from-brand to-brand-dark px-5 py-3.5 text-sm font-semibold text-white shadow-md transition hover:from-brand-dark hover:to-brand-dark disabled:opacity-60 sm:text-base"
+        >
+          <app-icon name="globe" [size]="20" class="mr-2" />
+          Extrair e Analisar Link
+        </button>
+        <button
+          type="button"
+          (click)="clear()"
+          [disabled]="submitting()"
+          class="flex items-center justify-center rounded-lg bg-red-500 px-5 py-3.5 text-sm font-semibold text-white shadow-md transition hover:bg-red-600 disabled:opacity-60"
+        >
+          <app-icon name="trash" [size]="18" class="mr-2" />
+          Limpar
+        </button>
+      </div>
+    </form>
+  }
+
+  <!-- Modo 3: Print / Imagem Multimodal -->
+  @if (inputMode() === 'image') {
+    <div class="space-y-4">
+      <div class="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center">
+        <label for="imageUpload" class="cursor-pointer space-y-2">
+          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
+            <app-icon name="upload" [size]="24" />
+          </div>
+          <p class="text-sm font-semibold text-slate-800">
+            Envie um print de WhatsApp, rede social ou manchete
+          </p>
+          <p class="text-xs text-slate-500">Formatos aceitos: PNG, JPEG ou WEBP (máx. 5 MB)</p>
+          <input
+            id="imageUpload"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            (change)="onFileSelected($event)"
+            class="mt-2 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-brand-dark"
+          />
+        </label>
+        @if (selectedFile(); as file) {
+          <p class="mt-2 text-xs font-medium text-emerald-700">Arquivo selecionado: {{ file.name }}</p>
+        }
+      </div>
+
+      <div>
+        <label for="imageSourceUrl" class="mb-1.5 block text-xs font-medium text-slate-700 sm:text-sm">
+          URL original da postagem <span class="font-normal text-slate-400">(opcional)</span>
+        </label>
+        <input
+          id="imageSourceUrl"
+          type="url"
+          [ngModel]="imageSourceUrl()"
+          (ngModelChange)="imageSourceUrl.set($event)"
+          placeholder="https://exemplo.com/post"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none"
+        />
+      </div>
+
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <button
+          type="button"
+          (click)="submit()"
+          [disabled]="submitting()"
+          class="flex flex-1 items-center justify-center rounded-lg bg-gradient-to-r from-brand to-brand-dark px-5 py-3.5 text-sm font-semibold text-white shadow-md transition hover:from-brand-dark hover:to-brand-dark disabled:opacity-60 sm:text-base"
+        >
+          <app-icon name="upload" [size]="20" class="mr-2" />
+          Analisar Print / Imagem
+        </button>
+        <button
+          type="button"
+          (click)="clear()"
+          [disabled]="submitting()"
+          class="flex items-center justify-center rounded-lg bg-red-500 px-5 py-3.5 text-sm font-semibold text-white shadow-md transition hover:bg-red-600 disabled:opacity-60"
+        >
+          <app-icon name="trash" [size]="18" class="mr-2" />
+          Limpar
+        </button>
+      </div>
+    </div>
+  }
 
   @if (submitting()) {
     <app-loading-spinner label="Analisando conteúdo, verificando fontes e aplicando guardrails…" />
@@ -100,7 +366,12 @@
 
   @if (result(); as analysis) {
     <div class="border-t border-blue-100 pt-6 sm:pt-8">
-      <app-content-analysis-result [result]="analysis" />
+      <app-content-analysis-result
+        [result]="analysis"
+        [pilotAssessment]="pilotAssessment()"
+        [contestSubmitting]="contestSubmitting()"
+        (contestRequested)="handleContest($event)"
+      />
     </div>
   }
 </div>

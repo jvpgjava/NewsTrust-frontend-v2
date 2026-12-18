@@ -25,10 +25,18 @@ export interface ScoreFactors {
   disseminationIsBaseline: boolean;
 }
 
+export interface ScoreWeights {
+  reputationWeight: number;
+  textualConsistencyWeight: number;
+  crossVerificationWeight: number;
+  disseminationWeight: number;
+}
+
 export interface CredibilityScore {
   value: number;
   riskLevel: RiskLevel;
   factors: ScoreFactors;
+  weights?: ScoreWeights;
   reasons: ScoreReason[];
   aiExplanations: string[];
 }

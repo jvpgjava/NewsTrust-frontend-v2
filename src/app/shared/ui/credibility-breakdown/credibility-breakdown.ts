@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
-import { ScoreFactor, ScoreFactors, ScoreReason } from '../../models/credibility.model';
+import { ScoreFactor, ScoreFactors, ScoreReason, ScoreWeights } from '../../models/credibility.model';
 
 interface FactorRow {
   label: string;
@@ -28,10 +28,13 @@ function barColorFor(value: number): string {
   return 'bg-red-500';
 }
 
+function formatWeight(weight: number): string {
+  return `peso ${Math.round(weight * 100)}%`;
+}
+
 /**
- * Decomposicao visual dos quatro subfatores do score (R/T/V/D) + a lista de
- * razoes auditaveis que o justificam. E o "porque" por tras do numero - nunca
- * mostrar so o score sem isso, essa e a exigencia central de explicabilidade do projeto.
+ * Decomposicao visual dos quatro subfatores do score (R/T/V/D) + pesos efetivos
+ * do perfil selecionado + razoes auditaveis que justificam o calculo.
  */
 @Component({
   selector: 'app-credibility-breakdown',
@@ -41,32 +44,39 @@ function barColorFor(value: number): string {
 })
 export class CredibilityBreakdown {
   readonly factors = input.required<ScoreFactors>();
+  readonly weights = input<ScoreWeights | undefined>(undefined);
   readonly reasons = input<ScoreReason[]>([]);
 
   protected readonly rows = computed<FactorRow[]>(() => {
     const f = this.factors();
+    const w = this.weights();
+    const wR = w?.reputationWeight ?? 0.35;
+    const wT = w?.textualConsistencyWeight ?? 0.25;
+    const wV = w?.crossVerificationWeight ?? 0.3;
+    const wD = w?.disseminationWeight ?? 0.1;
+
     return [
       {
         label: FACTOR_LABELS.SOURCE_REPUTATION,
-        weightLabel: 'peso 35%',
+        weightLabel: formatWeight(wR),
         value: f.sourceReputation,
         barClass: barColorFor(f.sourceReputation),
       },
       {
         label: FACTOR_LABELS.TEXTUAL_CONSISTENCY,
-        weightLabel: 'peso 25%',
+        weightLabel: formatWeight(wT),
         value: f.textualConsistency,
         barClass: barColorFor(f.textualConsistency),
       },
       {
         label: FACTOR_LABELS.CROSS_VERIFICATION,
-        weightLabel: 'peso 30%',
+        weightLabel: formatWeight(wV),
         value: f.crossVerification,
         barClass: barColorFor(f.crossVerification),
       },
       {
         label: FACTOR_LABELS.DISSEMINATION_PATTERN,
-        weightLabel: 'peso 10%',
+        weightLabel: formatWeight(wD),
         value: f.disseminationPattern,
         barClass: barColorFor(f.disseminationPattern),
         note: f.disseminationIsBaseline ? 'sem sinais de corrente viral — baseline neutro aplicado' : undefined,

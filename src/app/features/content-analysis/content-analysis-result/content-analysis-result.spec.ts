@@ -72,6 +72,18 @@ describe('ContentAnalysisResult', () => {
       ],
       lateralReadingSteps: ['Compare com agências de checagem independentes.'],
       promptInjectionDetected: true,
+      evidenceCoverage: 'HIGH',
+      trace: {
+        scoringProfile: 'election',
+        modelName: 'gemini-2.5-flash',
+        temperature: 0,
+        promptVersion: 'v2.1',
+        totalLatencyMs: 320,
+        reputationMs: 20,
+        textMs: 110,
+        verificationMs: 120,
+        explanationMs: 70,
+      },
     });
     fixture.detectChanges();
     await fixture.whenStable();
@@ -82,5 +94,7 @@ describe('ContentAnalysisResult', () => {
     expect(text).toContain('Desmente (Checagem)');
     expect(text).toContain('Compare com agências de checagem independentes.');
     expect(text).toContain('Guardrail de segurança ativado');
+    expect(text).toContain('Cobertura de evidências: Alta');
+    expect(text).toContain('perfil election');
   });
 });
