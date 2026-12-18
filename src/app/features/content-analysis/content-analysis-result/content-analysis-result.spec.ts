@@ -84,6 +84,29 @@ describe('ContentAnalysisResult', () => {
         verificationMs: 120,
         explanationMs: 70,
       },
+      content: 'URGENTE!!! Compartilhe antes que apaguem esta mensagem.',
+      highlights: [
+        {
+          startIndex: 0,
+          endIndex: 7,
+          matchedText: 'URGENTE',
+          category: 'Falsa urgência / corrente viral',
+          explanation: 'Apela para urgência artificial.',
+        },
+      ],
+      atomicClaims: [
+        {
+          claim: 'Receita caseira cura doença em 24 horas',
+          verifiable: true,
+          verdict: 'REFUTED',
+          evidenceSummary: 'Desmentida por checagem de fatos em aosfatos.org.',
+          sourceUrl: 'https://aosfatos.org/checagem/1',
+          sourceDomain: 'aosfatos.org',
+        },
+      ],
+      anachronismWarning: 'Alerta de anacronismo: conteúdo de 2018 reciclado.',
+      uncertaintyMargin: 12.5,
+      rebalancedScore: 68.0,
     });
     fixture.detectChanges();
     await fixture.whenStable();
@@ -96,5 +119,11 @@ describe('ContentAnalysisResult', () => {
     expect(text).toContain('Guardrail de segurança ativado');
     expect(text).toContain('Cobertura de evidências: Alta');
     expect(text).toContain('perfil election');
+    expect(text).toContain('Alerta de anacronismo temporal');
+    expect(text).toContain('Verificação por alegação atômica');
+    expect(text).toContain('Desmentida / Contradita');
+    expect(text).toContain('± 12,5 pts');
+    expect(text).toContain('Baixar Ficha (.md)');
+    expect(fixture.nativeElement.querySelectorAll('mark').length).toBe(1);
   });
 });

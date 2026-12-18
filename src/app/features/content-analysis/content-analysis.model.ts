@@ -16,6 +16,25 @@ export type EvidenceStance =
 
 export type EvidenceCoverage = 'HIGH' | 'MODERATE' | 'LIMITED';
 
+export type ClaimVerdict = 'SUPPORTED' | 'REFUTED' | 'DISPUTED' | 'UNVERIFIED' | 'OPINION_ONLY';
+
+export interface AtomicClaim {
+  claim: string;
+  verifiable: boolean;
+  verdict: ClaimVerdict;
+  evidenceSummary: string;
+  sourceUrl: string;
+  sourceDomain: string;
+}
+
+export interface TextHighlight {
+  startIndex: number;
+  endIndex: number;
+  matchedText: string;
+  category: string;
+  explanation: string;
+}
+
 export interface ExternalEvidence {
   title: string;
   url: string;
@@ -54,6 +73,7 @@ export interface ArticleUrlAnalysisRequest {
 export interface NewsContentAnalysisResponse {
   id: string;
   title: string;
+  content?: string;
   sourceUrl: string | null;
   score: CredibilityScore;
   analyzedAt: string;
@@ -66,6 +86,11 @@ export interface NewsContentAnalysisResponse {
   guardrailFlags?: string[];
   evidenceCoverage?: EvidenceCoverage;
   trace?: AnalysisTrace;
+  atomicClaims?: AtomicClaim[];
+  highlights?: TextHighlight[];
+  anachronismWarning?: string | null;
+  uncertaintyMargin?: number;
+  rebalancedScore?: number | null;
 }
 
 export interface PilotAssessmentRequest {
