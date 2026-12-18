@@ -113,4 +113,25 @@ describe('TrustGraphPage', () => {
 
     httpTesting.expectNone(`${environment.apiBaseUrl}/graph/news`);
   }, 2000);
+
+  it('filters visible nodes when clicking a risk filter pill', async () => {
+    fixture.detectChanges();
+    httpTesting.expectOne(`${environment.apiBaseUrl}/graph/sources`).flush({
+      nodes: [
+        { id: 'g1.globo.com', label: 'g1.globo.com', credibilityScore: 90, riskLevel: 'LOW_RISK', metadata: {} },
+        { id: 'fake.xyz', label: 'fake.xyz', credibilityScore: 15, riskLevel: 'HIGH_RISK', metadata: {} },
+      ],
+      edges: [],
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
+    const highRiskBtn = buttons.find((b) => b.textContent?.includes('Alto risco'));
+    highRiskBtn?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).toContain('15');
+  });
 });

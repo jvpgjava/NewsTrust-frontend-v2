@@ -216,6 +216,17 @@ describe('ContentAnalysisPage', () => {
     expect(fixture.nativeElement.textContent).toContain('Convergente');
   });
 
+  it('populates the form when clicking a 1-click demo example chip', async () => {
+    const buttons: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('button'));
+    const satireBtn = buttons.find((b) => b.textContent?.trim() === 'Sátira');
+    satireBtn?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const titleInput: HTMLInputElement = fixture.nativeElement.querySelector('#title');
+    expect(titleInput.value).toContain('segunda-feira');
+  });
+
   function fillForm(fx: ComponentFixture<ContentAnalysisPage>, title: string, content: string): void {
     const titleInput: HTMLInputElement = fx.nativeElement.querySelector('#title');
     const contentTextarea: HTMLTextAreaElement = fx.nativeElement.querySelector('#content');

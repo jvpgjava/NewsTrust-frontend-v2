@@ -14,24 +14,42 @@
 
     <div class="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xl sm:rounded-2xl">
       <div class="bg-gradient-to-r from-slate-50 to-blue-50 p-1 sm:p-2">
-        <nav class="flex gap-1 rounded-lg bg-white p-1 shadow-sm sm:rounded-xl" role="tablist" aria-label="Tipo de análise">
+        <nav class="grid grid-cols-2 gap-1 rounded-lg bg-white p-1 shadow-sm sm:grid-cols-4 sm:rounded-xl" role="tablist" aria-label="Tipo de análise">
           <a
             routerLink="content"
-            routerLinkActive="bg-gradient-to-r from-brand to-brand-dark text-white shadow-lg scale-105"
+            routerLinkActive="bg-gradient-to-r from-brand to-brand-dark text-white shadow-lg"
             role="tab"
-            class="flex flex-1 items-center justify-center rounded-lg px-3 py-3 text-xs font-semibold text-slate-600 transition-all duration-300 hover:bg-slate-50 hover:text-slate-800 sm:px-6 sm:py-4 sm:text-sm"
+            class="flex items-center justify-center rounded-lg px-2.5 py-3 text-xs font-semibold text-slate-600 transition-all duration-300 hover:bg-slate-50 hover:text-slate-800 sm:px-4 sm:py-3.5 sm:text-sm"
           >
-            <app-icon name="search" [size]="18" class="mr-2 sm:mr-3" />
+            <app-icon name="search" [size]="16" class="mr-1.5" />
             Análise de Conteúdo
           </a>
           <a
             routerLink="source"
-            routerLinkActive="bg-gradient-to-r from-brand to-brand-dark text-white shadow-lg scale-105"
+            routerLinkActive="bg-gradient-to-r from-brand to-brand-dark text-white shadow-lg"
             role="tab"
-            class="flex flex-1 items-center justify-center rounded-lg px-3 py-3 text-xs font-semibold text-slate-600 transition-all duration-300 hover:bg-slate-50 hover:text-slate-800 sm:px-6 sm:py-4 sm:text-sm"
+            class="flex items-center justify-center rounded-lg px-2.5 py-3 text-xs font-semibold text-slate-600 transition-all duration-300 hover:bg-slate-50 hover:text-slate-800 sm:px-4 sm:py-3.5 sm:text-sm"
           >
-            <app-icon name="globe" [size]="18" class="mr-2 sm:mr-3" />
+            <app-icon name="globe" [size]="16" class="mr-1.5" />
             Análise de Fonte
+          </a>
+          <a
+            routerLink="compare"
+            routerLinkActive="bg-gradient-to-r from-brand to-brand-dark text-white shadow-lg"
+            role="tab"
+            class="flex items-center justify-center rounded-lg px-2.5 py-3 text-xs font-semibold text-slate-600 transition-all duration-300 hover:bg-slate-50 hover:text-slate-800 sm:px-4 sm:py-3.5 sm:text-sm"
+          >
+            <app-icon name="activity" [size]="16" class="mr-1.5" />
+            Comparar
+          </a>
+          <a
+            routerLink="classroom"
+            routerLinkActive="bg-gradient-to-r from-brand to-brand-dark text-white shadow-lg"
+            role="tab"
+            class="flex items-center justify-center rounded-lg px-2.5 py-3 text-xs font-semibold text-slate-600 transition-all duration-300 hover:bg-slate-50 hover:text-slate-800 sm:px-4 sm:py-3.5 sm:text-sm"
+          >
+            <app-icon name="award" [size]="16" class="mr-1.5" />
+            Sala de Aula
           </a>
         </nav>
       </div>

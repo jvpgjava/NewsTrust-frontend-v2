@@ -1,10 +1,68 @@
 <div class="mx-auto max-w-7xl space-y-4 px-4 py-6 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8">
-  <div>
-    <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl lg:text-4xl">Dashboard</h1>
-    <p class="mt-1 text-sm text-slate-600 sm:mt-2 sm:text-base lg:text-lg">
-      Visão geral da rede de fontes e notícias analisadas
-    </p>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl lg:text-4xl">Dashboard</h1>
+      <p class="mt-1 text-sm text-slate-600 sm:mt-2 sm:text-base lg:text-lg">
+        Visão geral da rede de fontes, base RAG de checadores e notícias analisadas
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        (click)="syncTrustedFeeds()"
+        [disabled]="syncingFeeds()"
+        class="flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-dark disabled:opacity-60 sm:text-sm"
+      >
+        <app-icon name="database" [size]="16" />
+        {{ syncingFeeds() ? 'Sincronizando RSS…' : 'Sincronizar Checadores (RSS)' }}
+      </button>
+      <button
+        type="button"
+        (click)="loadPilotMetrics()"
+        class="flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 sm:text-sm"
+      >
+        <app-icon name="award" [size]="16" />
+        Kappa de Cohen (Piloto)
+      </button>
+      <a
+        [href]="pilotCsvUrl()"
+        class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:text-sm"
+      >
+        CSV Piloto
+      </a>
+    </div>
   </div>
+
+  @if (feedSyncResult(); as sync) {
+    <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900 sm:text-sm">
+      <strong>Base RAG sincronizada:</strong> {{ sync.indexedCount }} nova(s) notícia(s)/checagem(ns) indexada(s)
+      ({{ sync.skippedDuplicates }} já existentes) de {{ sync.syncedSources.join(', ') || 'feeds oficiais' }}.
+    </div>
+  }
+
+  @if (pilotMetrics(); as m) {
+    <div class="grid grid-cols-2 gap-3 rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 text-center sm:grid-cols-4">
+      <div>
+        <p class="text-xs text-indigo-700">Avaliações no Piloto</p>
+        <p class="text-xl font-bold text-indigo-950">{{ m.totalAssessments }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-indigo-700">Concordância Observada</p>
+        <p class="text-xl font-bold text-indigo-950">{{ m.observedAgreement * 100 | number: '1.1-1' }}%</p>
+      </div>
+      <div>
+        <p class="text-xs text-indigo-700">Kappa de Cohen</p>
+        <p class="text-xl font-bold text-indigo-950">
+          {{ m.cohensKappa === null ? 'N/D' : (m.cohensKappa | number: '1.2-2') }}
+        </p>
+      </div>
+      <div>
+        <p class="text-xs text-indigo-700">Contestações</p>
+        <p class="text-xl font-bold text-indigo-950">{{ m.contestedCount }}</p>
+      </div>
+    </div>
+  }
 
   @if (errorMessage(); as message) {
     <app-error-banner [message]="message" (retry)="retry()" />
@@ -96,11 +154,17 @@
       </div>
     </div>
 
-    <!-- News nodes list -->
+    <!-- News nodes list with search & direct link -->
     <div class="rounded-xl bg-white p-4 shadow-sm sm:p-6">
-      <div class="mb-3 flex items-center justify-between sm:mb-4">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
         <h3 class="text-base font-semibold text-slate-900 sm:text-lg">Notícias na Rede</h3>
-        <app-icon name="activity" [size]="20" class="text-slate-400" />
+        <input
+          type="search"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          placeholder="Filtrar por título…"
+          class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-brand/30 focus:outline-none sm:w-64"
+        />
       </div>
 
       @if (topNewsNodes().length === 0) {
@@ -111,14 +175,17 @@
       } @else {
         <div class="space-y-2 sm:space-y-3">
           @for (node of topNewsNodes(); track node.id) {
-            <div class="flex items-center justify-between rounded-lg bg-slate-50 p-3 sm:p-4">
+            <a
+              [href]="'/analysis/result/' + node.id"
+              class="flex items-center justify-between rounded-lg bg-slate-50 p-3 transition hover:bg-blue-50 sm:p-4"
+            >
               <h4 class="mr-3 min-w-0 flex-1 truncate text-xs font-medium text-slate-900 sm:text-sm">
                 {{ node.label }}
               </h4>
               <span class="flex-shrink-0 text-xs font-semibold tabular-nums text-slate-700 sm:text-sm">
                 {{ node.credibilityScore | number: '1.0-1' }}
               </span>
-            </div>
+            </a>
           }
         </div>
       }

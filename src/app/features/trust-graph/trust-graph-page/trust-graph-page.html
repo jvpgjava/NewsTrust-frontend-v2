@@ -85,7 +85,7 @@
     <app-error-banner [message]="message" (retry)="retry()" />
   }
 
-  @if (graphData(); as data) {
+  @if (filteredGraphData(); as data) {
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <div class="lg:col-span-2 rounded-xl bg-white p-4 shadow-sm sm:p-6">
         <div class="mb-3 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
@@ -123,19 +123,51 @@
           </div>
         </div>
 
-        <div class="mb-3 flex flex-wrap items-center gap-2 text-xs sm:mb-4 sm:gap-4 sm:text-sm">
-          <div class="flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-full" style="background-color: var(--color-risk-low)"></span>
-            <span>Baixo risco</span>
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:mb-4 sm:text-sm">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              (click)="riskFilter.set('ALL')"
+              class="rounded-full border px-2.5 py-0.5 text-xs font-medium transition"
+              [class]="riskFilter() === 'ALL' ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'"
+            >
+              Todos
+            </button>
+            <button
+              type="button"
+              (click)="riskFilter.set('LOW_RISK')"
+              class="flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition"
+              [class]="riskFilter() === 'LOW_RISK' ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'"
+            >
+              <span class="h-2 w-2 rounded-full" style="background-color: var(--color-risk-low)"></span>
+              Baixo risco
+            </button>
+            <button
+              type="button"
+              (click)="riskFilter.set('ATTENTION')"
+              class="flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition"
+              [class]="riskFilter() === 'ATTENTION' ? 'border-amber-500 bg-amber-500 text-white' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'"
+            >
+              <span class="h-2 w-2 rounded-full" style="background-color: var(--color-risk-attention)"></span>
+              Atenção
+            </button>
+            <button
+              type="button"
+              (click)="riskFilter.set('HIGH_RISK')"
+              class="flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition"
+              [class]="riskFilter() === 'HIGH_RISK' ? 'border-red-600 bg-red-600 text-white' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'"
+            >
+              <span class="h-2 w-2 rounded-full" style="background-color: var(--color-risk-high)"></span>
+              Alto risco
+            </button>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-full" style="background-color: var(--color-risk-attention)"></span>
-            <span>Atenção</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-full" style="background-color: var(--color-risk-high)"></span>
-            <span>Alto risco</span>
-          </div>
+          <input
+            type="search"
+            [ngModel]="searchTerm()"
+            (ngModelChange)="searchTerm.set($event)"
+            placeholder="Buscar nó no grafo…"
+            class="w-full rounded-lg border border-slate-300 px-2.5 py-1 text-xs focus:ring-2 focus:ring-brand/30 focus:outline-none sm:w-48"
+          />
         </div>
 
         <div class="overflow-hidden rounded-lg border border-slate-200 bg-slate-50">

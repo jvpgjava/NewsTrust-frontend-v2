@@ -1,10 +1,13 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
 import { LoadingSpinner } from '../../../shared/ui/loading-spinner/loading-spinner';
 import { ErrorBanner } from '../../../shared/ui/error-banner/error-banner';
 import { Icon } from '../../../shared/ui/icon/icon';
 import { GraphData, GraphNode } from '../../../shared/models/graph.model';
+import { ContentAnalysisApi } from '../../content-analysis/content-analysis-api';
+import { FeedSyncResponse, PilotMetricsResponse } from '../../content-analysis/content-analysis.model';
 import { TrustGraphApi } from '../../trust-graph/trust-graph-api';
 
 interface RiskSlice {
@@ -14,28 +17,26 @@ interface RiskSlice {
   colorVar: string;
 }
 
-/**
- * O backend nao expoe um endpoint de estatisticas agregadas nem historico
- * temporal (ver AnalysisController) - so os dois grafos (fontes/noticias) e o
- * detalhe de um no de noticia. Por isso este dashboard deriva tudo o que
- * mostra diretamente desses dois grafos, e nao inventa tendencia ao longo do
- * tempo nem uma lista de "analises recentes" (nenhum dos dois e uma
- * informacao que o backend realmente fornece hoje).
- */
 @Component({
   selector: 'app-dashboard-page',
-  imports: [DecimalPipe, LoadingSpinner, ErrorBanner, Icon],
+  imports: [DecimalPipe, FormsModule, LoadingSpinner, ErrorBanner, Icon],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.css',
 })
 export class DashboardPage {
   private readonly api = inject(TrustGraphApi);
+  private readonly analysisApi = inject(ContentAnalysisApi);
 
   protected readonly loading = signal(true);
   protected readonly errorMessage = signal<string | null>(null);
 
   protected readonly sourcesGraph = signal<GraphData | null>(null);
   protected readonly newsGraph = signal<GraphData | null>(null);
+  protected readonly searchQuery = signal('');
+
+  protected readonly syncingFeeds = signal(false);
+  protected readonly feedSyncResult = signal<FeedSyncResponse | null>(null);
+  protected readonly pilotMetrics = signal<PilotMetricsResponse | null>(null);
 
   protected readonly sourcesCount = computed(() => this.sourcesGraph()?.nodes.length ?? 0);
   protected readonly connectionsCount = computed(() => this.sourcesGraph()?.edges.length ?? 0);
@@ -62,9 +63,13 @@ export class DashboardPage {
     ];
   });
 
-  protected readonly topNewsNodes = computed<GraphNode[]>(() =>
-    [...(this.newsGraph()?.nodes ?? [])].sort((a, b) => b.credibilityScore - a.credibilityScore).slice(0, 6),
-  );
+  protected readonly topNewsNodes = computed<GraphNode[]>(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    return [...(this.newsGraph()?.nodes ?? [])]
+      .filter((node) => !q || node.label.toLowerCase().includes(q))
+      .sort((a, b) => b.credibilityScore - a.credibilityScore)
+      .slice(0, 12);
+  });
 
   constructor() {
     this.load();
@@ -72,6 +77,33 @@ export class DashboardPage {
 
   protected retry(): void {
     this.load();
+  }
+
+  protected syncTrustedFeeds(): void {
+    this.syncingFeeds.set(true);
+    this.errorMessage.set(null);
+    this.analysisApi.syncTrustedFeeds(5).subscribe({
+      next: (report) => {
+        this.feedSyncResult.set(report);
+        this.syncingFeeds.set(false);
+        this.load();
+      },
+      error: (err) => {
+        this.errorMessage.set(err.userMessage ?? 'Não foi possível sincronizar os feeds RSS agora.');
+        this.syncingFeeds.set(false);
+      },
+    });
+  }
+
+  protected loadPilotMetrics(): void {
+    this.analysisApi.getPilotMetrics().subscribe({
+      next: (metrics) => this.pilotMetrics.set(metrics),
+      error: (err) => this.errorMessage.set(err.userMessage ?? 'Erro ao carregar métricas do piloto.'),
+    });
+  }
+
+  protected pilotCsvUrl(): string {
+    return this.analysisApi.pilotCsvExportUrl();
   }
 
   private load(): void {

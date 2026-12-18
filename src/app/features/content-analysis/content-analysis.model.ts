@@ -125,3 +125,57 @@ export interface PilotMetricsResponse {
   contestedCount: number;
   contingencyMatrix: Record<string, Record<string, number>>;
 }
+
+export interface CompareNewsRequest {
+  left: NewsContentAnalysisRequest;
+  right: NewsContentAnalysisRequest;
+}
+
+export interface CompareNewsResponse {
+  left: NewsContentAnalysisResponse;
+  right: NewsContentAnalysisResponse;
+  scoreDelta: number;
+  reputationDelta: number;
+  textDelta: number;
+  verificationDelta: number;
+  disseminationDelta: number;
+  summary: string;
+}
+
+export interface BatchItemRequest {
+  item: NewsContentAnalysisRequest;
+  expectedReliable?: boolean | null;
+}
+
+export interface BatchItemOutcomeResponse {
+  analysis: NewsContentAnalysisResponse;
+  expectedReliable: boolean | null;
+  predictedReliable: boolean;
+  matchedExpected: boolean | null;
+}
+
+export interface BatchEvaluationResponse {
+  items: BatchItemOutcomeResponse[];
+  totalCount: number;
+  labeledCount: number;
+  accuracy: number | null;
+  precisionFalse: number | null;
+  recallFalse: number | null;
+  f1False: number | null;
+  precisionReliable: number | null;
+  recallReliable: number | null;
+  f1Reliable: number | null;
+  macroF1: number | null;
+  tpFalse: number;
+  fnFalse: number;
+  tpReliable: number;
+  fnReliable: number;
+}
+
+export interface FeedSyncResponse {
+  fetchedCount: number;
+  indexedCount: number;
+  skippedDuplicates: number;
+  syncedSources: string[];
+  syncedAt: string;
+}

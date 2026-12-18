@@ -70,6 +70,7 @@ export class ContentAnalysisResult {
   readonly contestRequested = output<string>();
 
   protected readonly showContestForm = signal(false);
+  protected readonly linkCopied = signal(false);
   protected contestReason = '';
 
   protected readonly contentTypeLabel = computed(() => {
@@ -200,6 +201,13 @@ export class ContentAnalysisResult {
 
   protected printFactCheckSheet(): void {
     window.print();
+  }
+
+  protected copyShareLink(): void {
+    const shareUrl = `${window.location.origin}/analysis/result/${this.result().id}`;
+    navigator.clipboard?.writeText(shareUrl).catch(() => undefined);
+    this.linkCopied.set(true);
+    setTimeout(() => this.linkCopied.set(false), 2500);
   }
 
   protected buildFactCheckMarkdown(): string {

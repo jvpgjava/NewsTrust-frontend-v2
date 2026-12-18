@@ -20,12 +20,12 @@
     </div>
   </div>
 
-  <!-- Abas de modo de entrada: Texto | Colar Link (URL) | Print / Imagem -->
-  <div class="grid grid-cols-3 gap-2 rounded-xl bg-slate-100 p-1.5">
+  <!-- Abas de modo de entrada: Texto | Colar Link (URL) | Print / Imagem | Áudio (WhatsApp) -->
+  <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1.5 sm:grid-cols-4">
     <button
       type="button"
       (click)="setMode('text')"
-      class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm"
+      class="flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition sm:text-sm"
       [class]="inputMode() === 'text' ? 'bg-white text-brand shadow-sm' : 'text-slate-600 hover:text-slate-900'"
     >
       <app-icon name="file-text" [size]="16" />
@@ -34,7 +34,7 @@
     <button
       type="button"
       (click)="setMode('url')"
-      class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm"
+      class="flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition sm:text-sm"
       [class]="inputMode() === 'url' ? 'bg-white text-brand shadow-sm' : 'text-slate-600 hover:text-slate-900'"
     >
       <app-icon name="globe" [size]="16" />
@@ -43,13 +43,38 @@
     <button
       type="button"
       (click)="setMode('image')"
-      class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm"
+      class="flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition sm:text-sm"
       [class]="inputMode() === 'image' ? 'bg-white text-brand shadow-sm' : 'text-slate-600 hover:text-slate-900'"
     >
       <app-icon name="upload" [size]="16" />
       Print / Imagem
     </button>
+    <button
+      type="button"
+      (click)="setMode('audio')"
+      class="flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition sm:text-sm"
+      [class]="inputMode() === 'audio' ? 'bg-white text-brand shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+    >
+      <app-icon name="message-circle" [size]="16" />
+      Áudio
+    </button>
   </div>
+
+  <!-- Chips de demonstração em 1 clique -->
+  @if (inputMode() === 'text') {
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="text-xs font-medium text-slate-500">Testar com exemplo:</span>
+      @for (ex of demoExamples; track ex.label) {
+        <button
+          type="button"
+          (click)="applyDemoExample(ex)"
+          class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-brand/40 hover:bg-blue-50 hover:text-brand"
+        >
+          {{ ex.label }}
+        </button>
+      }
+    </div>
+  }
 
   <!-- Toggle Modo Educacional / Estudo Piloto (Julgar antes de ver o score) -->
   <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5">
@@ -342,6 +367,68 @@
         >
           <app-icon name="upload" [size]="20" class="mr-2" />
           Analisar Print / Imagem
+        </button>
+        <button
+          type="button"
+          (click)="clear()"
+          [disabled]="submitting()"
+          class="flex items-center justify-center rounded-lg bg-red-500 px-5 py-3.5 text-sm font-semibold text-white shadow-md transition hover:bg-red-600 disabled:opacity-60"
+        >
+          <app-icon name="trash" [size]="18" class="mr-2" />
+          Limpar
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Modo 4: Áudio de WhatsApp / Mensageiros -->
+  @if (inputMode() === 'audio') {
+    <div class="space-y-4">
+      <div class="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center">
+        <label for="audioUpload" class="cursor-pointer space-y-2">
+          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
+            <app-icon name="message-circle" [size]="24" />
+          </div>
+          <p class="text-sm font-semibold text-slate-800">
+            Envie um áudio encaminhado do WhatsApp ou Telegram
+          </p>
+          <p class="text-xs text-slate-500">Formatos aceitos: OGG, MP3, WAV, M4A ou WEBM (máx. 10 MB)</p>
+          <input
+            id="audioUpload"
+            type="file"
+            accept="audio/*,.ogg,.mp3,.wav,.m4a,.webm"
+            (change)="onAudioSelected($event)"
+            class="mt-2 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-brand-dark"
+          />
+        </label>
+        @if (selectedAudioFile(); as audioFile) {
+          <p class="mt-2 text-xs font-medium text-emerald-700">Áudio selecionado: {{ audioFile.name }}</p>
+        }
+      </div>
+
+      <div>
+        <label for="audioSourceUrl" class="mb-1.5 block text-xs font-medium text-slate-700 sm:text-sm">
+          URL relacionada <span class="font-normal text-slate-400">(opcional)</span>
+        </label>
+        <input
+          id="audioSourceUrl"
+          type="url"
+          [ngModel]="audioSourceUrl()"
+          (ngModelChange)="audioSourceUrl.set($event)"
+          placeholder="https://exemplo.com/referencia"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-brand/30 focus:outline-none"
+        />
+      </div>
+
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <button
+          type="button"
+          (click)="submit()"
+          [disabled]="submitting()"
+          class="flex flex-1 items-center justify-center rounded-lg bg-gradient-to-r from-brand to-brand-dark px-5 py-3.5 text-sm font-semibold text-white shadow-md transition hover:from-brand-dark hover:to-brand-dark disabled:opacity-60 sm:text-base"
+        >
+          <app-icon name="message-circle" [size]="20" class="mr-2" />
+          Transcrever e Analisar Áudio
         </button>
         <button
           type="button"

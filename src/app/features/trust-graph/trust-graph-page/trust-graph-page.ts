@@ -1,10 +1,12 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, filter } from 'rxjs';
 
 import { AnalysisEventsSource } from '../../../core/realtime/analysis-events-source';
 import { ApiError } from '../../../core/http/api-error.model';
+import { RiskLevel } from '../../../shared/models/credibility.model';
 import { ErrorBanner } from '../../../shared/ui/error-banner/error-banner';
 import { LoadingSpinner } from '../../../shared/ui/loading-spinner/loading-spinner';
 import { Icon } from '../../../shared/ui/icon/icon';
@@ -17,7 +19,7 @@ const LIVE_UPDATE_DEBOUNCE_MILLIS = 500;
 
 @Component({
   selector: 'app-trust-graph-page',
-  imports: [DecimalPipe, LoadingSpinner, ErrorBanner, GraphCanvas, NodeDetailPanel, Icon],
+  imports: [DecimalPipe, FormsModule, LoadingSpinner, ErrorBanner, GraphCanvas, NodeDetailPanel, Icon],
   templateUrl: './trust-graph-page.html',
   styleUrl: './trust-graph-page.css',
 })
@@ -30,15 +32,39 @@ export class TrustGraphPage {
   protected readonly loading = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
 
+  protected readonly searchTerm = signal('');
+  protected readonly riskFilter = signal<RiskLevel | 'ALL'>('ALL');
+
   protected readonly selectedNode = signal<GraphNode | null>(null);
   protected readonly selectedNodeDetail = signal<NewsGraphNodeDetail | null>(null);
 
   protected readonly connected = this.eventsSource.connected;
 
-  protected readonly nodeCount = computed(() => this.graphData()?.nodes.length ?? 0);
-  protected readonly edgeCount = computed(() => this.graphData()?.edges.length ?? 0);
+  protected readonly filteredGraphData = computed<GraphData | null>(() => {
+    const raw = this.graphData();
+    if (!raw) {
+      return null;
+    }
+    const q = this.searchTerm().trim().toLowerCase();
+    const risk = this.riskFilter();
+    if (!q && risk === 'ALL') {
+      return raw;
+    }
+
+    const keptNodes = raw.nodes.filter((n) => {
+      const matchesRisk = risk === 'ALL' || n.riskLevel === risk;
+      const matchesText = !q || n.label.toLowerCase().includes(q) || n.id.toLowerCase().includes(q);
+      return matchesRisk && matchesText;
+    });
+    const keptIds = new Set(keptNodes.map((n) => n.id));
+    const keptEdges = raw.edges.filter((e) => keptIds.has(e.source) && keptIds.has(e.target));
+    return { nodes: keptNodes, edges: keptEdges };
+  });
+
+  protected readonly nodeCount = computed(() => this.filteredGraphData()?.nodes.length ?? 0);
+  protected readonly edgeCount = computed(() => this.filteredGraphData()?.edges.length ?? 0);
   protected readonly averageCredibility = computed(() => {
-    const nodes = this.graphData()?.nodes ?? [];
+    const nodes = this.filteredGraphData()?.nodes ?? [];
     if (nodes.length === 0) {
       return 0;
     }

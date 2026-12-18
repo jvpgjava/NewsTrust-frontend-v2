@@ -115,6 +115,13 @@
         <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            (click)="copyShareLink()"
+            class="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+          >
+            {{ linkCopied() ? 'Link copiado!' : 'Copiar Link' }}
+          </button>
+          <button
+            type="button"
             (click)="downloadFactCheckSheet()"
             class="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
           >

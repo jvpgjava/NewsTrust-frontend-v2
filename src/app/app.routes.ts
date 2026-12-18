@@ -25,6 +25,23 @@ export const routes: Routes = [
             (m) => m.SourceAnalysisPage,
           ),
       },
+      {
+        path: 'compare',
+        loadComponent: () =>
+          import('./features/content-analysis/compare-page/compare-page').then((m) => m.ComparePage),
+      },
+      {
+        path: 'classroom',
+        loadComponent: () =>
+          import('./features/content-analysis/classroom-page/classroom-page').then((m) => m.ClassroomPage),
+      },
+      {
+        path: 'result/:id',
+        loadComponent: () =>
+          import('./features/content-analysis/analysis-detail-page/analysis-detail-page').then(
+            (m) => m.AnalysisDetailPage,
+          ),
+      },
     ],
   },
   {
